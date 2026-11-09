@@ -1,4 +1,4 @@
-import { projectStory, renderStory } from './walkthrough.js';
+import { projectStory, renderStory, storyRecords } from './walkthrough.js';
 import { renderDiff } from './diff-view.js';
 const byId = id => document.getElementById(id);
 const variants = {
@@ -114,6 +114,7 @@ const outcomes = {
   verified_for_declared_checks: 'All listed checks passed', needs_review: 'Needs review', failed: 'Checks failed', infrastructure_error: 'Execution error',
 };
 const state = { tasks: [], runs: new Map(), taskId: '', runId: '', candidateIds: new Map(), contexts: new Map(), ownedRunIds: new Set(), meta: {}, ready: false, busy: false, comparison: null, resultTabs: new Map(), taskQuery: '', taskFiles: new Map(), taskExamples: new Map() };
+const walkthroughRunIds = new Set(Object.values(storyRecords).map(record => record.id));
 const streams = new Map();
 const refreshing = new Set();
 let pollTimer;
@@ -276,8 +277,11 @@ function route() {
   if (view === 'runs') renderHistory();
   if (view === 'compare') renderComparison();
   if (view === 'evidence') {
-    renderRunPicker(); renderEvidence();
-    if (state.ready && state.runId && !state.runs.has(state.runId)) refreshRun(state.runId).catch(showError);
+    renderRunPicker();
+    const run = state.runs.get(state.runId);
+    if (run?.phase === 'terminal') void loadRunContext(run);
+    renderEvidence();
+    if (state.ready && state.runId && !run) refreshRun(state.runId).catch(showError);
   }
 }
 function renderWalkthrough() { renderStory(byId('story'), state, location.hash.split('/')[1]); }
@@ -506,7 +510,10 @@ function storeRun(run) {
   const previous = state.runs.get(run.id);
   state.runs.set(run.id, run);
   if (run.phase === 'terminal') {
-    void loadRunContext(run);
+    // The history list may contain many immutable runs, including records from an
+    // older evidence schema. Fetch only the two pinned walkthroughs and the run a
+    // reviewer actually opened. A run that just finished is already selected.
+    if (walkthroughRunIds.has(run.id) || state.runId === run.id) void loadRunContext(run);
     streams.get(run.id)?.close(); streams.delete(run.id);
     if (previous && previous.phase !== 'terminal') announce(`${variants[run.variant].name}: ${outcome(run)}.`);
   } else { state.contexts.delete(run.id); watchRun(run.id); }

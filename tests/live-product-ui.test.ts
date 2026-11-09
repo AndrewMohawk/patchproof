@@ -31,6 +31,7 @@ async function fixtureServer(options: { singleflight?: boolean } = {}) {
   const bundles = new Map<string, ProductEvidence>([historical, estimatedBundle].map(b => [b.run.id, b]));
   const runs = new Map<string, ProductRun>([historical, estimatedBundle].map(b => [b.run.id, b.run]));
   const requests: Array<{ taskId: string; mode: string; variant: string }> = [];
+  const evidenceRequests: string[] = [];
   const streams = new Map<string, ServerResponse>();
   const ownedIds = new Set<string>();
   const activity = { maxActive: 0, overlapAttempts: 0 };
@@ -72,6 +73,7 @@ async function fixtureServer(options: { singleflight?: boolean } = {}) {
     if (match && runs.has(match[1]!)) {
       const id = match[1]!;
       if (match[2] === 'events') { streams.set(id, res); res.writeHead(200, { 'Content-Type': 'text/event-stream' }); res.flushHeaders(); return; }
+      if (match[2] === 'evidence') evidenceRequests.push(id);
       json(match[2] === 'evidence' ? bundles.get(id) : runs.get(id)); return;
     }
     res.statusCode = 404; json({ error: { message: 'Synthetic endpoint not provided.' } });
@@ -84,7 +86,7 @@ async function fixtureServer(options: { singleflight?: boolean } = {}) {
     if (new URL(route.request().url()).origin !== base) { errors.push('unexpected_origin'); await route.abort(); } else await route.continue();
   });
   const page = await context.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', () => errors.push('page_error'));
-  return { base, page, meta, runs, bundles, requests, streams, historical, estimated: estimatedBundle, errors, activity,
+  return { base, page, meta, runs, bundles, requests, evidenceRequests, streams, historical, estimated: estimatedBundle, errors, activity,
     finish: (id: string, terminalStatus?: ProductRun['terminalStatus'], reason?: string) => {
       const bundle = bundles.get(id)!;
       if (terminalStatus) bundle.run.terminalStatus = terminalStatus;
@@ -439,6 +441,18 @@ test('first visit explains the review task without starting work or fabricating 
       assert.equal(f.requests.length, 0); assert.deepEqual(f.errors, []);
     } finally { await f.close(); }
   }
+});
+
+test('history evidence is loaded on demand instead of bulk-fetched at startup', async t => {
+  const f = await fixtureServer(); t.after(f.close);
+  await f.page.goto(f.base + '/#runs');
+  await f.page.locator('#run-history .history-row').first().waitFor();
+  assert.deepEqual(f.evidenceRequests, [], 'listing saved runs must not download every immutable evidence bundle');
+
+  await f.page.goto(f.base + '/#evidence/' + f.historical.run.id);
+  await f.page.locator('.run-summary[data-context-state="ready"]').waitFor();
+  assert.deepEqual(f.evidenceRequests, [f.historical.run.id], 'opening one run should fetch only its evidence bundle');
+  assert.deepEqual(f.errors, []);
 });
 
 
