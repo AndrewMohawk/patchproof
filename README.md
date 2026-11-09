@@ -13,19 +13,22 @@ still uses explicitly labeled scripted responses.
 
 **Recording:** https://patchproof.andrewmohawk.xyz/demo/
 
-**Status checked October 21, 2026, at 17:50 UTC:** The repository is public and
-[PatchProof is submitted on Devpost](https://devpost.com/software/patchproof-dpjagh).
-Unauthenticated HTTP checks returned 200 for the landing page, recording, health,
-tasks and saved evidence downloads. The API reported generation admission enabled for the two hosted
-tasks below. This verifies server responses and admission, not a new completed
-repair. Browser rendering was not verified in this check: Chrome returned
-`ERR_BLOCKED_BY_CLIENT`, which was not bypassed.
+**Status checked November 9, 2026, at 18:26 UTC:** The public deployment is
+recovery release `bf2ff340b74f0420bd3f8f3a0891c1216f1b7b46`, derived from the
+deployed twenty-dollar cutoff branch. Health, pricing admission, the two-task
+catalogue, desktop and mobile rendering, the saved walkthroughs, run history and
+recording were verified at the public FQDN. Startup now loads only the two pinned
+walkthrough bundles; merely listing 23 historical runs no longer requests every
+evidence bundle. The immutable release passed 811 tests, TypeScript and contract
+locks. See the [runtime recovery receipt](research/verification/20261109-runtime-recovery/receipt.json).
 
-At that check, the hosted executable was [91040d5](https://github.com/AndrewMohawk/patchproof/commit/91040d5804a349b4e9a9a5213678fccf1ee802ed),
-with [deployment evidence](https://github.com/AndrewMohawk/patchproof/blob/2c016510c515ab912d4dbfee6aec0a5ead75923b/research/verification/20261021-bounded-pricing/production-restoration-receipt.json).
-It includes reviewed fixes not yet integrated into this default branch; this
-README update does not deploy them. No fresh real-provider generation on that
-release was performed during the October 21 readiness check.
+One fresh real-provider run exercised the repaired public path. Run
+`686f04d7-daa4-4aab-83e8-78dbb534836a` generated three proposals; each passed
+21 of 22 checks and failed the equal-revision tie case, so PatchProof correctly
+approved none of them. Its live evidence bundle is downloadable with digest
+`sha256:f5734e7cc8286e1808f13a997830e514eeeab97a90ae6b0bf0f4b8a4dabd3b30`.
+This proves current execution and evidence publication, not a successful repair
+or comparative model advantage.
 
 Start with a saved walkthrough, then open **Try a repair** to inspect either
 **configuration overlays** or **revision pagination**. Each task shows its starting
@@ -64,12 +67,15 @@ New evidence uses product contract **2.2**, preserving ordinary JSON mapping key
 throughout checking and export. Historical 2.0/2.1 bundles retain their original
 bytes and interpretation; see [JSON compatibility](docs/json-contract-compatibility.md).
 
-The current approved Token Factory allowance is **$50 total through December 15,
-2026**, including existing usage and applicable fees, with no automatic increase.
-Under that approval, **$3.60 remains held**, leaving **$46.40** and at most
-**46 additional $1 reservations**. Unknown historical costs remain unknown and
-reserved; token-based estimates are not settled provider charges. Hosting costs
-are not authorized by this allowance.
+The default branch records an owner-approved Token Factory ceiling of **$50 total
+through December 15, 2026**, but that broader configuration is not the hosted
+executable. The public recovery release deliberately preserves the stricter
+**$20 application cutoff** and **$1 per-run reservation**. After the November 9
+run, the public admission API reports at most **15 additional reservations**.
+That run's token-based cost is estimated at **$0.0055041**; it is not a settled
+provider charge, so its full reservation remains held pending reconciliation.
+Unknown historical costs remain unknown and reserved. Hosting costs are not
+authorized by this allowance.
 
 The hosted model is `nvidia/nemotron-3-super-120b-a12b`, with up to **three model
 calls**, **12,000 total output tokens** and **600 seconds** per run. Current

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0",
+  "verifiedAt": "2026-11-09T18:26:18Z",
+  "publicOrigin": "https://patchproof.andrewmohawk.xyz",
+  "source": {
+    "mainFixCommit": "e158a3f9caace16754ee6184d3885d5c987cc694",
+    "deployedReleaseCommit": "bf2ff340b74f0420bd3f8f3a0891c1216f1b7b46",
+    "previousReleaseCommit": "8a5130e71384df4198030519a786b8ba83c9e9d5",
+    "operationalSourceDigest": "sha256:3736ef0779f1a10fcdbe36bab55e3f9bd3b942154e962a4b3c502fc0939ca749",
+    "changedFiles": [
+      "apps/web/app.js",
+      "tests/live-product-ui.test.ts"
+    ]
+  },
+  "change": {
+    "summary": "Load pinned walkthrough evidence at startup and load all other immutable evidence only when a reviewer opens that run.",
+    "historicalRunCountObserved": 23,
+    "startupEvidenceRequests": 2,
+    "historyEvidenceRequestsAdded": 0
+  },
+  "verification": {
+    "releaseTests": {
+      "command": "npm test",
+      "exitCode": 0,
+      "passed": 811,
+      "failed": 0
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exitCode": 0
+    },
+    "contractLocks": {
+      "command": "npm run check:contracts",
+      "exitCode": 0
+    },
+    "browser": {
+      "desktop": true,
+      "mobileWidthPx": 390,
+      "mobileOverflow": false,
+      "demoStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "deployment": {
+    "health": {
+      "status": "ok",
+      "mode": "live",
+      "modelProvider": "nebius-token-factory",
+      "checkBackend": "local_container"
+    },
+    "modelId": "nvidia/nemotron-3-super-120b-a12b",
+    "taskIds": [
+      "v3-config-overlay",
+      "v3-cursor-pagination"
+    ],
+    "maximumApplicationExposureUsd": 20,
+    "maximumRunReservationUsd": 1,
+    "remainingRunsAfterVerification": 15,
+    "pricingVerifiedAt": "2026-11-09T18:20:45.444Z",
+    "pricingValidUntil": "2026-11-09T19:30:45.444Z",
+    "gatusLatestObservedSuccess": true
+  },
+  "externalInterfaces": {
+    "tokenFactoryCompletionEndpoint": "https://api.tokenfactory.nebius.com/v1/chat/completions",
+    "tokenFactoryCatalogEndpoint": "https://api.tokenfactory.nebius.com/v1/models?verbose=true",
+    "pricingPolicyId": "token-factory-bounded-budget-pricing-v5",
+    "modelId": "nvidia/nemotron-3-super-120b-a12b",
+    "checkBackend": "local_container",
+    "localCheckImageDigest": "sha256:3dc0132ee978305990b529498077dbe8ab756c7e655221cad18d807feb878a51",
+    "nodeVersion": "25.5.0",
+    "npmVersion": "11.8.0"
+  },
+  "liveRun": {
+    "id": "686f04d7-daa4-4aab-83e8-78dbb534836a",
+    "taskId": "v3-cursor-pagination",
+    "variant": "patchproof",
+    "terminalStatus": "failed",
+    "reason": "declared_checks_not_satisfied",
+    "inferenceCalls": 3,
+    "inputTokens": 11462,
+    "outputTokens": 2295,
+    "elapsedMs": 160556,
+    "candidateCount": 3,
+    "selectedCandidateId": 1,
+    "selectedCandidateChecksPassed": 21,
+    "selectedCandidateChecksFailed": 1,
+    "failingCheckId": "v3-cursor-pagination-equal-revision",
+    "evidenceBundleDigest": "sha256:f5734e7cc8286e1808f13a997830e514eeeab97a90ae6b0bf0f4b8a4dabd3b30",
+    "evidenceHttpStatus": 200,
+    "estimatedCostUsd": 0.0055041,
+    "costIsEstimate": true,
+    "providerBillingReconciled": false,
+    "competitionReady": false
+  },
+  "remainingFailures": [
+    "The verification run did not produce an approved patch because all three proposals failed one declared check.",
+    "The displayed token cost is an estimate; provider billing is unreconciled and the reservation remains held.",
+    "This public development demo remains unscored and does not establish comparative advantage."
+  ]
+}
