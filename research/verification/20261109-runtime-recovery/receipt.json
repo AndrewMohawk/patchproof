@@ -33,6 +33,12 @@
       "command": "npm run check:contracts",
       "exitCode": 0
     },
+    "releaseCheck": {
+      "command": "make release-check",
+      "exitCode": 2,
+      "status": "blocked",
+      "note": "The no-input local release audit remains mock-mode and competitionReady false. It has no supplied release-gate receipts and retains research, license, sandbox and calibration blockers; it does not invalidate the separately verified public development runtime."
+    },
     "browser": {
       "desktop": true,
       "mobileWidthPx": 390,
@@ -96,6 +102,7 @@
   "remainingFailures": [
     "The verification run did not produce an approved patch because all three proposals failed one declared check.",
     "The displayed token cost is an estimate; provider billing is unreconciled and the reservation remains held.",
+    "make release-check exits 2 because competition release receipts and several research, license, sandbox and calibration gates remain blocked or not run.",
     "This public development demo remains unscored and does not establish comparative advantage."
   ]
 }
