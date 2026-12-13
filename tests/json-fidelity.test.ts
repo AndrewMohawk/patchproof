@@ -57,14 +57,23 @@ test('function arguments, outer and nested kwargs, and expected values preserve 
   assert.equal(FunctionCaseSchema.safeParse({ ...input, expected: undefined }).success, false);
 });
 
-test('historical parser defect is reproduced on inert metadata while the current parser retains keys', () => {
+test('the raw legacy parser drops __proto__ while versioned readers guard both historical keys', () => {
   const original = { id: 'old', requirementId: 'R01', function: 'identity', args: [], expected: JSON.parse('{"__proto__":7}') };
   const old = HistoricalFunctionCaseSchema.parse(original);
-  assert.equal(Object.hasOwn(old.expected as object, '__proto__'), false, 'Frozen legacy dependency silently omitted this own key.');
+  assert.equal(Object.hasOwn(old.expected as object, '__proto__'), false, 'The raw legacy schema silently omitted this own key.');
   const current = FunctionCaseSchema.parse(original);
   assert.equal(Object.hasOwn(current.expected as object, '__proto__'), true);
   assert.deepEqual(current.expected, original.expected);
-  assert.equal(HistoricalFunctionCaseSchema.safeParse({ ...original, expected: { constructor: 7 } }).success, false);
+  // Raw Zod record handling changed between 4.1 and 4.6. The replay contract
+  // must consistently reject either key before invoking the legacy schema.
+  const fixture = syntheticArchiveBundle('mock', '2.2').fixture;
+  for (const expected of [original.expected, { constructor: 7 }]) {
+    const input = { ...fixture, visibleCases: [{ ...original, expected }] };
+    for (const version of ['2.0', '2.1'] as const) {
+      assert.throws(() => parseFixtureForVersion(input, version), /unsupported_legacy_json_key/);
+    }
+    assert.deepEqual(parseFixtureForVersion(input, '2.2').visibleCases[0]!.expected, expected);
+  }
 });
 
 test('non-JSON values and lossy object/array shapes are refused without invoking accessors or proxy traps', () => {
