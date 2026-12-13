@@ -26,15 +26,16 @@ remains part of the release audit.
 | Package | Version | License | Upstream |
 |---|---|---|---|
 | @huggingface/tokenizers | 0.2.0 | Apache-2.0 | <https://github.com/huggingface/tokenizers.js> |
-| Zod | 4.1.12 | MIT | <https://github.com/colinhacks/zod> |
+| Zod | 4.6.6 | MIT | <https://github.com/colinhacks/zod> |
 | TypeScript | 5.9.3 | Apache-2.0 | <https://github.com/microsoft/TypeScript> |
 | @types/node | 25.5.0 | MIT | <https://github.com/DefinitelyTyped/DefinitelyTyped> |
 | undici-types | 7.18.2 | MIT | <https://github.com/nodejs/undici> |
 | Playwright / playwright-core | 1.58.2 | Apache-2.0 | <https://github.com/microsoft/playwright> |
 | fsevents (optional macOS dependency) | 2.3.2 | MIT | <https://github.com/fsevents/fsevents> |
 
-License metadata was checked against npm package records and the installed
-lockfile on 2026-09-27. Browser binaries are not committed/distributed in this
+The original license inventory was checked against npm package records and the
+installed lockfile on 2026-09-27. Zod 4.6.6 retains its MIT license.
+Browser binaries are not committed/distributed in this
 repository; Playwright downloads include their own notices. The local Node
 runtime is external to this repository. A full redistribution/license audit is
 still required before the public release, including any selected NVIDIA model
